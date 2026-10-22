@@ -5,9 +5,9 @@ admins a large set of practical commands and features.
 Most features are enabled by default; login, economy, chunk claims, shops and the global
 market start disabled and can be switched on with commands.
 Most player-facing prompts can be customised through JSON.
-It currently supports Fabric on Minecraft 26.3.
+It currently supports Fabric on Minecraft 26.3|26.2|26.1.x|1.21|1.20.
 
-**Note: the mod is still in an early beta and contains AI-generated content, use with caution!**
+### Note: the mod is still in an early beta and contains AI-generated content, use with caution!
 
 ## Feature overview
 
@@ -223,13 +223,15 @@ either mode.
 | --- | --- | --- |
 | `/oxycarbide config promptmode` | everyone | Shows your current prompt position. |
 | `/oxycarbide config promptmode dialog` | everyone | Prompts appear in the chat (default). |
-| `/oxycarbide config promptmode title` | everyone | Prompts appear as a subtitle in the middle of the screen. |
+| `/oxycarbide config promptmode actionbar` | everyone | Prompts appear as small text just above the hotbar. |
 
 `promptmode` is stored per player (`<world>/oxycarbide_promptmode.json`), does not
-affect other players and survives restarts. In `title` mode, every system message sent
+affect other players and survives restarts. In `actionbar` mode, every system message sent
 to that player (all Oxycarbide prompts, command feedback, join/death notices, ...) is
-shown as a subtitle; messages with clickable buttons (e.g. the TPA accept/deny buttons)
-lose their click action, so `dialog` is recommended for those.
+shown above the hotbar instead of in the chat, in the normal small font, and fades out on
+its own after a few seconds; messages with clickable buttons (e.g. the TPA accept/deny
+buttons) lose their click action, so `dialog` is recommended for those. The old `title`
+value (screen centre subtitle) is still accepted as an alias and is converted on load.
 
 ## Custom messages
 
@@ -427,5 +429,5 @@ Back up both the config directory and the files above inside the world save.
 
 ## License
 
-This project is available under the MIT license. See [LICENSE](https://mit-license.org/) for the full
+This project is available under the MIT license. See [LICENSE](LICENSE) for the full
 text. It is based on the Fabric example mod, which is also released under MIT.
