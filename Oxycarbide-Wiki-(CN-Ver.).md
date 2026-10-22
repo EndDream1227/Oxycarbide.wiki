@@ -1,11 +1,13 @@
 # Oxycarbide 一站式服务器管理
 
-Oxycarbide 是面向高版本 Fabric Minecraft 服务端的服务器管理模组，为玩家和管理员提供了许多实用指令和功能。
+[English](README.md) | **简体中文**
+
+Oxycarbide 是面向高版本 Minecraft 服务端的服务器管理模组，为玩家和管理员提供了许多实用指令和功能。
 多数功能默认开启，登录、经济、区块申领、商店、全球市场默认关闭，需要时用指令打开。
 大部分面向玩家的提示都可以通过 JSON 自定义。
 现兼容Fabric MC26.3版本。
 
-**提醒：mod暂处于早期beta版本，且包含ai生成内容，请谨慎使用！**
+### 提醒：mod暂处于早期beta版本，且包含ai生成内容，请谨慎使用！
 
 ## 功能开关一览
 
@@ -216,12 +218,13 @@ Oxycarbide 是面向高版本 Fabric Minecraft 服务端的服务器管理模组
 | --- | --- | --- |
 | `/oxycarbide config promptmode` | 所有人 | 查看自己的提示显示位置。 |
 | `/oxycarbide config promptmode dialog` | 所有人 | 提示显示在聊天框（默认）。 |
-| `/oxycarbide config promptmode title` | 所有人 | 提示显示在屏幕中央的小标题位置。 |
+| `/oxycarbide config promptmode actionbar` | 所有人 | 提示以物品栏上方的小字显示。 |
 
 `promptmode` 按玩家保存（`<世界>/oxycarbide_promptmode.json`），互不影响，重启后
-仍然有效。`title` 模式下，发给该玩家的系统消息（含全部 Oxycarbide 提示、指令回执、
-进服/死亡提示等）都会改为小标题显示；带可点击按钮的消息（如 TPA 的同意/拒绝）会
-失去点击能力，这类场景建议保持 `dialog`。
+仍然有效。`actionbar` 模式下，发给该玩家的系统消息（含全部 Oxycarbide 提示、指令回执、
+进服/死亡提示等）都会改为在物品栏上方以小字显示，几秒后自动淡出；带可点击按钮的消息
+（如 TPA 的同意/拒绝）会失去点击能力，这类场景建议保持 `dialog`。旧的 `title` 值
+（屏幕中央小标题）仍可作为别名使用，并在读取存档时自动转换为 `actionbar`。
 
 ## 自定义文本教程
 
@@ -414,5 +417,5 @@ config/oxycarbide/shop/config/<id>.json
 
 ## 许可证
 
-本项目基于 MIT 许可证，详见 [MIT LICENSE](https://mit-license.org/)。它由 Fabric 示例模组改造而来，
+本项目基于 MIT 许可证，详见 [LICENSE](LICENSE)。它由 Fabric 示例模组改造而来，
 后者同样以 MIT 发布。
