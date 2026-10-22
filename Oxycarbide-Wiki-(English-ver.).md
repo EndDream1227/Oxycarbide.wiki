@@ -1,6 +1,4 @@
-# Welcome to the Oxycarbide wiki!
-
-## Oxycarbide — All-in-One Server Management
+# Oxycarbide — All-in-One Server Management
 
 Oxycarbide is a server-management mod for modern Minecraft servers, giving players and
 admins a large set of practical commands and features.
@@ -8,6 +6,8 @@ Most features are enabled by default; login, economy, chunk claims, shops and th
 market start disabled and can be switched on with commands.
 Most player-facing prompts can be customised through JSON.
 It currently supports Fabric on Minecraft 26.3.
+
+**Note: the mod is still in an early beta and contains AI-generated content, use with caution!**
 
 ## Feature overview
 
@@ -427,5 +427,5 @@ Back up both the config directory and the files above inside the world save.
 
 ## License
 
-This project is available under the MIT license. See [LICENSE](LICENSE) for the full
+This project is available under the MIT license. See [LICENSE](https://mit-license.org/) for the full
 text. It is based on the Fabric example mod, which is also released under MIT.
