@@ -27,6 +27,11 @@ Oxycarbide 是面向高版本 Minecraft 服务端的服务器管理模组，为�
 
 权限说明：`管理员` 指权限等级 2（OP），`所有人` 指任意玩家，`所有者` 指资源创建者。
 
+所有需要填写已有对象的参数都可以用 `Tab` 补全：`/tpa`、`/mute`、`/addtreasury` 等补全
+在线玩家名；`/home`、`/delhome` 补全自己的家名称；`/warp` 补全地标名；`/shop` 补全商店
+id；`/pull` 补全市场挂单 id；`/sell` 补全货币名；所有 `switch` 与规则补全 `true`/`false`；
+`delwhitelist` 补全清扫白名单；`/opdelhome` 补全全服的家名称。
+
 ## 指令
 
 ### 家
@@ -217,12 +222,21 @@ Oxycarbide 是面向高版本 Minecraft 服务端的服务器管理模组，为�
 | `/oxycarbide config promptmode` | 所有人 | 查看自己的提示显示位置。 |
 | `/oxycarbide config promptmode dialog` | 所有人 | 提示显示在聊天框（默认）。 |
 | `/oxycarbide config promptmode actionbar` | 所有人 | 提示以物品栏上方的小字显示。 |
+| `/oxycarbide reload` | 所有人 | 查看两种重载方式的作用。 |
+| `/oxycarbide reload server` | 管理员 | 重新读取 `config/oxycarbide.json`、所有语言文件与商店文件。 |
+| `/oxycarbide reload client` | 所有人 | 让自己的游戏重载本地资源（等同 `F3 + T`）。 |
 
 `promptmode` 按玩家保存（`<世界>/oxycarbide_promptmode.json`），互不影响，重启后
 仍然有效。`actionbar` 模式下，发给该玩家的系统消息（含全部 Oxycarbide 提示、指令回执、
-进服/死亡提示等）都会改为在物品栏上方以小字显示，几秒后自动淡出；带可点击按钮的消息
-（如 TPA 的同意/拒绝）会失去点击能力，这类场景建议保持 `dialog`。旧的 `title` 值
-（屏幕中央小标题）仍可作为别名使用，并在读取存档时自动转换为 `actionbar`。
+进服/死亡提示等）都会改为在物品栏上方以小字显示，几秒后自动淡出。唯一的例外是传送请求：
+`/tpa` 与 `/tpahere` 始终发到聊天框，因为绿色的**同意**与红色的**拒绝**按钮是可点击文本，
+而物品栏上方的小字无法点击。旧的 `title` 值（屏幕中央小标题）仍可作为别名使用，并在读取
+存档时自动转换为 `actionbar`。
+
+`reload server` 不需要重启服务器，改完文本或配置后用它即可立即生效；它会重载设置文件、
+每种语言的 16 个文本文件、商店文件以及每位玩家的提示显示模式。`reload client` 只影响
+执行者自己的游戏，并且要求该客户端也安装了 oxycarbide（仅装在服务端时会提示客户端没有
+可重载的内容）。
 
 ## 自定义文本教程
 
@@ -232,12 +246,23 @@ Oxycarbide 是面向高版本 Minecraft 服务端的服务器管理模组，为�
 ### 文件位置
 
 ```
+config/oxycarbide/lang/en/<名称>_text.json   # 英文（其它语言的兜底）
 config/oxycarbide/lang/zh/<名称>_text.json   # 中文
-config/oxycarbide/lang/en/<名称>_text.json   # 英文
+config/oxycarbide/lang/jp/<名称>_text.json   # 日文
+config/oxycarbide/lang/ru/<名称>_text.json   # 俄文
+config/oxycarbide/lang/fr/<名称>_text.json   # 法文
+config/oxycarbide/lang/es/<名称>_text.json   # 西班牙文
+config/oxycarbide/lang/it/<名称>_text.json   # 意大利文
 ```
 
-服务端按 JVM 默认语言选择：`zh` 开头用中文文件，其它用英文文件。两份文件互不影响，
-建议同时维护。
+每个客户端读取的是它自己选择的语言，所以即使服务端所在机器是英文系统，中文客户端也会
+显示 `zh` 里的文本，日文客户端显示 `jp` 里的文本。目录名取自 Minecraft 的语言代码去掉
+下划线之后的部分（`zh_cn` → `zh`，`ru_ru` → `ru`），日文是特例，用 `jp`（也接受 `ja`
+与 `ja_jp`）。
+
+日文、俄文、法文、西班牙文、意大利文首次生成时填入的是英文文本，翻译者直接就地修改
+**值**即可。其它语言同样有效：手动新建 `config/oxycarbide/lang/de/home_text.json` 就能
+加德语，`zh_tw` 可用于繁体中文。不需要的目录可以删掉，下次启动会自动补回。
 
 | 文件 | 对应内容 |
 | --- | --- |
@@ -264,7 +289,8 @@ config/oxycarbide/lang/en/<名称>_text.json   # 英文
 2. 用支持 UTF-8 的编辑器打开对应文件（例如中文的
    `config/oxycarbide/lang/zh/home_text.json`）；
 3. 只修改冒号后面的文本，保留键名和 JSON 的引号、逗号；
-4. 保存后重启服务器（文本在开服时读取，没有热重载指令）。
+4. 保存后在游戏里执行 `/oxycarbide reload server`（仅管理员），不需要重启服务器。
+   控制台输出仍使用服务端自身语言，玩家看到的是各自客户端语言。
 
 ### 占位符
 
@@ -325,9 +351,7 @@ config/oxycarbide/shop/config/<id>.json
 | `currency` | 字符串 | `normal` | `normal` 为金币，否则为特殊货币名。 |
 | `target` | 字符串 | 无 | `redirect` 跳转的商店 id。 |
 
-未知 `type` 会当作 `placeholder`；`display`/`item` 填错会回退成
-`minecraft:stone`，不会弄坏整个界面。只有左键会触发交易，右键、Shift 点击、拖拽都
-无效，物品也无法从界面中取出。
+未知 `type` 会当作 `placeholder`；`display`/`item` 填错会回退成`minecraft:stone`，不会弄坏整个界面。只有左键会触发交易，右键、Shift 点击、拖拽都无效，物品也无法从界面中取出。
 
 ### 示例
 
@@ -370,8 +394,7 @@ config/oxycarbide/shop/config/<id>.json
 
 ## 全球市场布局
 
-`/globalshop` 的分页界面上下两行是装饰区，可在 `config/oxycarbide/globalshop_default.json`
-中调整：
+`/globalshop` 的分页界面上下两行是装饰区，可在 `config/oxycarbide/globalshop_default.json`中调整：
 
 ```json
 {
@@ -386,9 +409,7 @@ config/oxycarbide/shop/config/<id>.json
 }
 ```
 
-`frame` 里的条目只支持 `redirect` 和 `placeholder`，其它类型会被强制当作
-`placeholder`；商品占据上下装饰行之间的区域。挂单、撤回、过期返还都会保留完整物品
-数据，卖家离线时物品会进入待领取队列，下次上线自动发放。
+`frame` 里的条目只支持 `redirect` 和 `placeholder`，其它类型会被强制当作`placeholder`；商品占据上下装饰行之间的区域。挂单、撤回、过期返还都会保留完整物品数据，卖家离线时物品会进入待领取队列，下次上线自动发放。
 
 ## 数据文件
 
@@ -415,5 +436,4 @@ config/oxycarbide/shop/config/<id>.json
 
 ## 许可证
 
-本项目基于 MIT 许可证，详见 [LICENSE](LICENSE)。它由 Fabric 示例模组改造而来，
-后者同样以 MIT 发布。
+本项目基于 MIT 许可证。它由 Fabric 示例模组改造而来，后者同样以 MIT 发布。
