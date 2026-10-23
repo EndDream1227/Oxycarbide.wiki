@@ -5,7 +5,7 @@ admins a large set of practical commands and features.
 Most features are enabled by default; login, economy, chunk claims, shops and the global
 market start disabled and can be switched on with commands.
 Most player-facing prompts can be customised through JSON.
-It currently supports Fabric on Minecraft 26.3|26.2|26.1.x|1.21|1.20.
+It currently supports Fabric on Minecraft 26.3|26.2|26.1.x|1.21|1.20
 
 **Note: the mod is still in an early beta and contains AI-generated content, use with caution!**
 
@@ -30,6 +30,12 @@ settings of that module.
 
 Permissions: *admin* means permission level 2 (OP), *everyone* means any player, and
 *owner* means the player who created the resource.
+
+Every argument that names an existing object can be filled in with `Tab`: online player
+names for `/tpa`, `/mute`, `/addtreasury`, ...; your own home names for `/home` and
+`/delhome`; warp names for `/warp`; shop ids for `/shop`; listing ids for `/pull`;
+currency names for `/sell`; `true`/`false` for every `switch` and rule; the sweep
+whitelist for `delwhitelist`; home names of the whole server for `/opdelhome`.
 
 ## Commands
 
@@ -224,14 +230,24 @@ either mode.
 | `/oxycarbide config promptmode` | everyone | Shows your current prompt position. |
 | `/oxycarbide config promptmode dialog` | everyone | Prompts appear in the chat (default). |
 | `/oxycarbide config promptmode actionbar` | everyone | Prompts appear as small text just above the hotbar. |
+| `/oxycarbide reload` | everyone | Shows what the two reload variants do. |
+| `/oxycarbide reload server` | admin | Re-reads `config/oxycarbide.json`, every language file and the shop files. |
+| `/oxycarbide reload client` | everyone | Asks your own game to reload its local resources (like `F3 + T`). |
 
 `promptmode` is stored per player (`<world>/oxycarbide_promptmode.json`), does not
 affect other players and survives restarts. In `actionbar` mode, every system message sent
 to that player (all Oxycarbide prompts, command feedback, join/death notices, ...) is
 shown above the hotbar instead of in the chat, in the normal small font, and fades out on
-its own after a few seconds; messages with clickable buttons (e.g. the TPA accept/deny
-buttons) lose their click action, so `dialog` is recommended for those. The old `title`
-value (screen centre subtitle) is still accepted as an alias and is converted on load.
+its own after a few seconds. The one exception is a teleport request: `/tpa` and
+`/tpahere` always arrive in the chat, because the green **accept** and red **deny**
+buttons are clickable text and the action bar cannot be clicked. The old `title` value
+(screen centre subtitle) is still accepted as an alias and is converted on load.
+
+`reload server` never needs a restart, so it is the fast way to apply edited texts or
+settings; it reloads the settings file, the 16 text files of every language, the shop
+files and the per-player prompt modes. `reload client` only touches the game of the
+player who ran it, and needs oxycarbide installed on that client as well (a server-only
+install answers that the client has nothing to reload).
 
 ## Custom messages
 
@@ -241,12 +257,26 @@ start. Only change the **values** in the JSON, not the keys.
 ### Where the files live
 
 ```
+config/oxycarbide/lang/en/<name>_text.json   # English (fallback for everything)
 config/oxycarbide/lang/zh/<name>_text.json   # Chinese
-config/oxycarbide/lang/en/<name>_text.json   # English
+config/oxycarbide/lang/jp/<name>_text.json   # Japanese
+config/oxycarbide/lang/ru/<name>_text.json   # Russian
+config/oxycarbide/lang/fr/<name>_text.json   # French
+config/oxycarbide/lang/es/<name>_text.json   # Spanish
+config/oxycarbide/lang/it/<name>_text.json   # Italian
 ```
 
-The server picks the Chinese files when the JVM default locale starts with `zh`,
-otherwise the English ones. The two sets are independent, so keep both up to date.
+Every client reads the texts of the language it selected, so a Chinese client sees the
+`zh` files even when the machine that runs the server is English, and a Japanese client
+sees `jp`. Folder names follow Minecraft's language codes without the part after the
+underscore (`zh_cn` → `zh`, `ru_ru` → `ru`); Japanese is the exception and uses `jp`
+(`ja` and `ja_jp` are accepted too).
+
+Japanese, Russian, French, Spanish and Italian are generated with the English texts, so a
+translator only has to replace the values in place. Any other folder is read as well:
+creating `config/oxycarbide/lang/de/home_text.json` by hand adds German, and `zh_tw`
+works for traditional Chinese. Deleting a folder you do not need is safe, it is created
+again on the next start.
 
 | File | Contents |
 | --- | --- |
@@ -273,7 +303,9 @@ otherwise the English ones. The two sets are independent, so keep both up to dat
 2. open the file with a UTF-8 editor (for example
    `config/oxycarbide/lang/zh/home_text.json`);
 3. change only the text after the colon, keeping the keys, quotes and commas intact;
-4. restart the server (the files are read at startup; there is no reload command).
+4. run `/oxycarbide reload server` in game (admin only) — a restart is not needed. The
+   console output stays in the server's own language, players get the language of their
+   client.
 
 ### Placeholders
 
@@ -429,5 +461,4 @@ Back up both the config directory and the files above inside the world save.
 
 ## License
 
-This project is available under the MIT license. See [LICENSE](LICENSE) for the full
-text. It is based on the Fabric example mod, which is also released under MIT.
+This project is available under the MIT license. It is based on the Fabric example mod, which is also released under MIT.
