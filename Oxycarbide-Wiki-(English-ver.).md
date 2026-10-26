@@ -5,7 +5,7 @@ admins a large set of practical commands and features.
 Most features are enabled by default; login, economy, chunk claims, shops and the global
 market start disabled and can be switched on with commands.
 Most player-facing prompts can be customised through JSON.
-It currently supports Fabric on Minecraft 26.3|26.2|26.1.x|1.21|1.20
+It currently supports Fabric on Minecraft 26.3.
 
 **Note: the mod is still in an early beta and contains AI-generated content, use with caution!**
 
@@ -22,6 +22,9 @@ It currently supports Fabric on Minecraft 26.3|26.2|26.1.x|1.21|1.20
 | Economy (coins + special currencies) | off | `/oxycarbide config treasury switch true` |
 | Chunk claims | off | `/oxycarbide config claim switch true` |
 | Shop GUI | off | `/oxycarbide config shop switch true` |
+| Menu GUI | on | `/oxycarbide config menu switch true` |
+| Sidebar (scoreboard) | off | `/oxycarbide config scoreboard switch true` |
+| Titles | on | `/oxycarbide config titles switch true` |
 | Global market | off | `/oxycarbide config market switch true` |
 
 While a feature is disabled, all of its commands answer with "this feature is disabled"
@@ -33,9 +36,11 @@ Permissions: *admin* means permission level 2 (OP), *everyone* means any player,
 
 Every argument that names an existing object can be filled in with `Tab`: online player
 names for `/tpa`, `/mute`, `/addtreasury`, ...; your own home names for `/home` and
-`/delhome`; warp names for `/warp`; shop ids for `/shop`; listing ids for `/pull`;
-currency names for `/sell`; `true`/`false` for every `switch` and rule; the sweep
-whitelist for `delwhitelist`; home names of the whole server for `/opdelhome`.
+`/delhome`; warp names for `/warp`; shop ids for `/shop`; menu ids for `/menu` and
+`/menu_default`; listing ids for `/pull`; currency names for `/sell`; `true`/`false` for
+every `switch` and rule; the sweep whitelist for `delwhitelist`; title ids for
+`/titles get` and the titles you own for `/titles wear`; home names of the whole server for
+`/opdelhome`.
 
 ## Commands
 
@@ -179,6 +184,67 @@ see [Shop GUI JSON](#shop-gui-json).
 | `/oxycarbide config shop default_time <minutes>` | admin | Duration used by `~` in `/sell`, default `180`. |
 | `/oxycarbide config market switch <true\|false>` | admin | Enables or disables the global market, default off. |
 
+### Menus
+
+Menus are JSON-driven chest GUIs: every button either runs a command as the clicking
+player or opens another menu page. The files live in `config/oxycarbide/menu/`, see
+[Menu GUI JSON](#menu-gui-json).
+
+| Command | Permission | Description |
+| --- | --- | --- |
+| `/menu` | everyone | Opens the default menu. |
+| `/menu <id>` | everyone | Opens the given menu. |
+| `/menu_default <id>` | admin | Sets the menu opened by a bare `/menu`. |
+| `/menu_create [id]` | admin | Creates an empty menu; `~` (or no id) generates a random id. |
+| `/menu_list` | admin | Lists every loaded menu. |
+| `/menu_reload` | admin | Reloads the menu files. |
+| `/oxycarbide config menu switch <true\|false>` | admin | Enables or disables menus, default on. |
+
+The file name is the menu id; the first start writes `example.json`, which is a good file
+to copy. Buttons run with the permissions of the player that clicks them, so a menu can
+never give a normal player more rights than they already have. While menus are disabled,
+`/menu` answers "this feature is disabled"; the file management commands
+(`/menu_create`, `/menu_default`, `/menu_list`, `/menu_reload`) keep working.
+
+### Sidebar
+
+The sidebar is a per-player scoreboard built from
+`config/oxycarbide/scoreboard/scoreboard.json`; see
+[Scoreboard sidebar JSON](#scoreboard-sidebar-json). It is off by default, and it never
+creates or changes vanilla `/scoreboard` objectives.
+
+| Command | Permission | Description |
+| --- | --- | --- |
+| `/oxycarbide scoreboard` | everyone | Shows whether the sidebar is on, its line count and refresh interval. |
+| `/oxycarbide scoreboard reload` | admin | Re-reads `scoreboard.json`. |
+| `/oxycarbide scoreboard counter set <counter> <player> <value>` | admin | Sets a custom counter used by `custom` lines. |
+| `/oxycarbide scoreboard counter add <counter> <player> <amount>` | admin | Adds to a custom counter (a negative number subtracts). |
+| `/oxycarbide config scoreboard switch <true\|false>` | admin | Enables or disables the sidebar, default off. |
+| `/oxycarbide rule DisplayOfflinePlayerScoreboard <true\|false>` | admin | Also lists offline players in the sidebar lists, default `false`. |
+
+### Titles
+
+A title is a coloured prefix in front of the player name, both in the chat and above the
+player's head. Titles are plain JSON (`config/oxycarbide/title/titles.json`, see
+[Title JSON](#title-json)) and do not use the vanilla team feature at all: the chat prefix
+comes from the display name and the name tag is the entity's custom name.
+
+The commands live under `/titles`, not `/title`: vanilla already owns `/title` for screen
+titles, and registering over it would either replace that command or inherit its operator
+requirement (which would lock players out of `/titles wear`).
+
+| Command | Permission | Description |
+| --- | --- | --- |
+| `/titles` | everyone | Shows the title you are wearing. |
+| `/titles create <text> <color> <id>` | admin | Creates a title; `~` as id generates one, `text` may be quoted. |
+| `/titles get <id> [player]` | admin | Gives the title to you, or to another player. |
+| `/titles wear <id>` | everyone | Wears a title you own; only owned ids are suggested. |
+| `/titles clear` | everyone | Stops wearing a title. |
+| `/oxycarbide config titles switch <true\|false>` | admin | Enables or disables titles, default on. |
+
+Shops can sell titles: a `command` item with `"command": "/titles get vip %player%"` runs
+the operator command for the buyer, see [Shop GUI JSON](#shop-gui-json).
+
 ### Chunk claims
 
 | Command | Permission | Description |
@@ -244,8 +310,8 @@ buttons are clickable text and the action bar cannot be clicked. The old `title`
 (screen centre subtitle) is still accepted as an alias and is converted on load.
 
 `reload server` never needs a restart, so it is the fast way to apply edited texts or
-settings; it reloads the settings file, the 16 text files of every language, the shop
-files and the per-player prompt modes. `reload client` only touches the game of the
+settings; it reloads the settings file, the 19 text files of every language, the shop and
+menu files and the per-player prompt modes. `reload client` only touches the game of the
 player who ran it, and needs oxycarbide installed on that client as well (a server-only
 install answers that the client has nothing to reload).
 
@@ -296,6 +362,9 @@ again on the next start.
 | `shop_text.json` | shop buy/sell prompts |
 | `market_text.json` | global market prompts |
 | `sweep_text.json` | sweep prompts |
+| `menu_text.json` | menu prompts |
+| `sidebar_text.json` | sidebar prompts |
+| `title_text.json` | title prompts |
 
 ### How to edit
 
@@ -362,17 +431,34 @@ The file name without `.json` is the shop id. Recommended flow:
 | `enchanted` | bool | `false` | Adds the enchantment glint. |
 | `name` | string | none | Display name. |
 | `lore` | string array | none | One description line per element. |
-| `type` | string | `placeholder` | `buy`, `sell`, `redirect` or `placeholder`. |
+| `type` | string | `placeholder` | `buy`, `sell`, `command`, `redirect` or `placeholder`. |
 | `item` | string | none | Traded item id (required for buy/sell). |
 | `amount` | int | `1` | Items moved per trade. |
 | `price` | long | `0` | Money moved per trade, `0` = free. |
 | `currency` | string | `normal` | `normal` = coins, otherwise a special currency name. |
 | `target` | string | none | Shop id opened by `redirect`. |
+| `command` | string | none | Command run after a successful `command` purchase; `%player%` becomes the buyer. |
 
 Unknown `type` values fall back to `placeholder`; a wrong `display`/`item` id falls back
 to `minecraft:stone` so a typo cannot break the menu. Only the left mouse button
 triggers a trade; right click, shift click and dragging are ignored, and items can never
 be taken out of the GUI.
+
+A `command` entry sells a command instead of an item: the price is taken first, then the
+command runs with server permissions and `%player%` replaced by the buyer's name. That is
+how a shop can sell something like a title to players who are not operators:
+
+```json
+{
+  "row": 3, "column": 5,
+  "display": "minecraft:name_tag",
+  "name": "Title: VIP",
+  "lore": ["Left click to buy this title"],
+  "type": "command",
+  "command": "/titles get vip %player%",
+  "price": 5000
+}
+```
 
 ### Example
 
@@ -413,6 +499,236 @@ be taken out of the GUI.
 }
 ```
 
+## Menu GUI JSON
+
+A menu is a chest GUI described by a JSON file in `config/oxycarbide/menu/`. The file
+name without `.json` is the menu id used by `/menu <id>`, `/menu_default` and by buttons
+that open another page. Menus are enabled by default; `/oxycarbide config menu switch
+false` closes them without deleting any file.
+
+### Structure
+
+| Field | Meaning |
+| --- | --- |
+| `title` | Window title. |
+| `rows` | Number of chest rows, `1`–`6` (default `3`). |
+| `buttons` | List of clickable slots. |
+
+Every entry of `buttons`:
+
+| Field | Meaning |
+| --- | --- |
+| `row`, `column` | Position on the GUI, `1`-based (row 1 is the top row). |
+| `item` | Item id shown in the slot, e.g. `minecraft:compass`. |
+| `name` | Item name (optional). |
+| `lore` | List of lore lines (optional). |
+| `enchanted` | `true` adds the enchantment glint. |
+| `action` | `command`, `console`, `menu` or `placeholder` (default). |
+| `value` | Command text for `command` / `console`, target menu id for `menu`. |
+
+What the actions do:
+
+- `command` runs the text as the clicking player, exactly as if they had typed it, so the
+  normal permission checks apply; the leading `/` is optional. The GUI closes first, so
+  commands that teleport (`/spawn`, `/home main`) or open another GUI (`/shop`) work.
+- `console` runs the text with server permissions, so a button can do something a normal
+  player may not, like `/time set day`. Such a command has no player attached, which means
+  player-only commands (`/spawn`, `/home`) fail with the usual "player only" message —
+  use `command` for those.
+- `menu` (also accepted: `open`, `page`) closes the current GUI and opens the menu named
+  in `value`. Pointing a button at the menu it is in simply reopens it; chaining several
+  files is how multi-page menus are built.
+- `placeholder` (or any typo in `action`) only displays the item and does nothing.
+
+Only **left** clicks trigger a button, and items can never be taken out of the menu.
+
+### Example
+
+`config/oxycarbide/menu/example.json` (written automatically on first start):
+
+```json
+{
+  "title": "Server menu",
+  "rows": 3,
+  "buttons": [
+    {
+      "row": 2, "column": 2,
+      "item": "minecraft:compass",
+      "enchanted": true,
+      "name": "Spawn",
+      "lore": ["Left click to run /spawn"],
+      "action": "command",
+      "value": "/spawn"
+    },
+    {
+      "row": 2, "column": 6,
+      "item": "minecraft:book",
+      "name": "Page 2",
+      "lore": ["Left click to open the second page"],
+      "action": "menu",
+      "value": "page2"
+    }
+  ]
+}
+```
+
+The second button expects a `page2.json` in the same directory. After editing a file run
+`/menu_reload` (or `/oxycarbide reload server`) and reopen the menu — no restart needed.
+Creating a new menu with `/menu_create ~` writes an empty file with that random id and
+prints it in chat, so you can open the file and fill in the buttons.
+
+## Scoreboard sidebar JSON
+
+`config/oxycarbide/scoreboard/scoreboard.json` describes the sidebar that appears on the
+right of the screen. The file is written on first start and only takes effect while
+`/oxycarbide config scoreboard switch true` is set.
+
+Every player gets their own sidebar: the mod builds the lines for the player who is
+looking at them and sends them with the normal scoreboard packets. Nothing is added to
+the server scoreboard, so `/scoreboard objectives` stays untouched, and the vanilla red
+score numbers are hidden — values are printed inside the line text instead.
+
+The sidebar shows at most **15 lines**; anything beyond that is dropped.
+
+### Structure
+
+| Field | Meaning |
+| --- | --- |
+| `title` | Text above the lines. Supports `&` colour codes. |
+| `update_ticks` | How often the sidebar is rebuilt, default `20` (one second). |
+| `players` | Default number of players for the lists, `0` = every online player. |
+| `sort` | Default order: `desc` (largest first), `asc` (smallest first) or `join` (join order). |
+| `lines` | The lines, from top to bottom. |
+
+`lines` accepts these `type` values:
+
+| Type | Meaning |
+| --- | --- |
+| `text` | One line of normal text. |
+| `bold` | One line of bold text. |
+| `title` | One line of bold text, meant as a section header. |
+| `money` | Coins of the economy system. |
+| `objective` | Scores of a vanilla objective, given in `objective`. |
+| `stat` | A vanilla statistic, given in `stat` such as `minecraft:deaths`. |
+| `custom` | An oxycarbide counter, given in `counter`. |
+
+The four score types draw a **ranked list of online players** by default. They also accept:
+
+| Field | Meaning |
+| --- | --- |
+| `self` | `true` shows only the viewer's own value as a single line. |
+| `players` | How many players to show, `0` = everyone; the global value is used when omitted. |
+| `sort` | `desc`, `asc` or `join`; overrides the global value. |
+| `format` | Template of each list line, default `%player% %value%`. |
+
+### Placeholders and colours
+
+| Placeholder | Meaning |
+| --- | --- |
+| `%player%` | The viewer's name in `text` lines, the listed player's name in `format`. |
+| `%value%` | The score value (only in `format`). |
+| `%rank%` | Position in the list, starting at 1 (only in `format`). |
+| `%online%` | Players online. |
+| `%max%` | Player slot limit. |
+
+`&0`–`&f` colours, `&l` bold, `&o` italic, `&n` underline, `&m` strikethrough, `&k`
+obfuscated and `&r` reset all work in `title`, `text` and `format`; `§` works as well.
+An empty `text` line is a spacer.
+
+### Example
+
+The file written on first start:
+
+```json
+{
+  "title": "&6&lServer",
+  "update_ticks": 20,
+  "players": 5,
+  "sort": "desc",
+  "lines": [
+    { "type": "text", "text": "&7Online: &f%online%/%max%" },
+    { "type": "title", "text": "&eTop coins" },
+    { "type": "money", "players": 3, "format": "&7%rank%. &f%player% &e%value%" },
+    { "type": "text", "text": "" },
+    { "type": "title", "text": "&eAbout me" },
+    { "type": "text", "text": "&7Player: &f%player%" },
+    { "type": "money", "self": true, "format": "&7Coins: &e%value%" },
+    { "type": "custom", "self": true, "counter": "points", "format": "&7Points: &b%value%" },
+    { "type": "stat", "self": true, "stat": "minecraft:deaths", "format": "&7Deaths: &f%value%" }
+  ]
+}
+```
+
+After editing, run `/oxycarbide scoreboard reload` (or `/oxycarbide reload server`); the
+sidebar of every player is redrawn on the next refresh.
+
+### Notes
+
+- Ranked lists contain online players only, unless the rule `DisplayOfflinePlayerScoreboard`
+  is on: then `money`, `custom` and `objective` also list offline players the data store
+  still knows about (`stat` stays online-only). `sort: join` puts the player who joined
+  first on top and offline players last.
+- `money` reads the economy, so it shows `0` while
+  `/oxycarbide config treasury switch` is off.
+- `stat` uses the custom statistics ids: `minecraft:deaths`, `minecraft:player_kills`,
+  `minecraft:mob_kills`, `minecraft:play_time`, `minecraft:walk_one_cm`, ... Durations and
+  distances are printed in the usual readable form.
+- `custom` counters live in `<world>/oxycarbide_counters.json` and are edited with
+  `/oxycarbide scoreboard counter set|add`; unknown counters simply read `0`.
+- While the feature is on, oxycarbide keeps its sidebar on screen and refuses the vanilla
+  sidebar commands: `/scoreboard objectives setdisplay sidebar ...` and the matching clear
+  command answer with "Oxycarbide is using the sidebar right now..." instead of running.
+  The rest of `/scoreboard` keeps working; switch the feature off to get the vanilla
+  sidebar back.
+
+## Title JSON
+
+`config/oxycarbide/title/titles.json` holds every title. Each entry has exactly three
+parts: `id` (letters and digits, used by `/titles get`, `/titles wear` and shop commands),
+`text` (what is shown) and `color`. Which player owns and wears which title is stored in
+`<world>/oxycarbide_titles.json`; nobody starts with a title.
+
+```json
+{
+  "titles": [
+    { "id": "vip", "text": "[VIP]", "color": "gold" },
+    { "id": "member", "text": "[MEMBER]", "color": "green" },
+    { "id": "rainbow", "text": "[RAINBOW]", "color": "#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff" }
+  ]
+}
+```
+
+### Colours
+
+| Form | Example | Result |
+| --- | --- | --- |
+| Named vanilla colour | `gold`, `dark_blue`, `light_purple` | the vanilla colour |
+| RGB | `#ffaa00` or `0xffaa00` | one exact colour |
+| Gradient | `#ff0000,#00ff00,#0000ff` | the colours are spread over the characters, one stop per entry |
+
+The named colours are `black`, `dark_blue`, `dark_green`, `dark_aqua`, `dark_red`,
+`dark_purple`, `gold`, `gray`, `dark_gray`, `blue`, `green`, `aqua`, `red`,
+`light_purple`, `yellow` and `white` (`grey`/`dark_grey` work too).
+
+A gradient can have any number of stops; two stops fade from the first to the second, and
+more stops are interpolated in order. A title of 10 characters with 3 stops gets roughly
+the first third in the first colour, the middle third mixed, and so on.
+
+### Notes
+
+- `/titles create "&lt;text&gt;" <color> <id>` is the quick way to add one; the file is
+  rewritten in the same format, so hand edits and the command mix fine.
+- `/titles create` and `/titles get` are operator commands, `/titles wear` and
+  `/titles clear` are open to all players.
+- A shop entry with `"type": "command"` and `"command": "/titles get <id> %player%"`
+  sells the title to normal players, because the command runs with server permissions.
+- The title is put in front of the nickname when one is set, so `[VIP] Nick` is shown in
+  the chat and above the head.
+- Editing the file needs `/oxycarbide reload server` (or a restart); the name tags of
+  online players are refreshed right away.
+- Removing a title from the file removes it from everyone who wore it (they fall back to
+  no title, the ownership entry stays).
+
 ## Global market layout
 
 The top and bottom rows of the `/globalshop` GUI are decoration and can be changed in
@@ -441,8 +757,11 @@ is queued and delivered automatically on their next join.
 | Path | Contents |
 | --- | --- |
 | `config/oxycarbide.json` | All feature settings (also editable in game). |
-| `config/oxycarbide/lang/zh\|en/*_text.json` | Custom messages. |
+| `config/oxycarbide/lang/<language>/*_text.json` | Custom messages. |
 | `config/oxycarbide/shop/config/<id>.json` | Shop GUIs. |
+| `config/oxycarbide/menu/<id>.json` | Menus. |
+| `config/oxycarbide/scoreboard/scoreboard.json` | Sidebar layout. |
+| `config/oxycarbide/title/titles.json` | Titles. |
 | `config/oxycarbide/globalshop_default.json` | Global market decoration layout. |
 | `<world>/oxycarbide_homes.json` | Homes. |
 | `<world>/oxycarbide_warps.json` | Warps. |
@@ -453,6 +772,8 @@ is queued and delivered automatically on their next join.
 | `<world>/oxycarbide_treasury.json` | Coin accounts. |
 | `<world>/oxycarbide_sptreasury.json` | Special currencies. |
 | `<world>/oxycarbide_claims.json` | Chunk claims. |
+| `<world>/oxycarbide_counters.json` | Custom counters of the sidebar. |
+| `<world>/oxycarbide_titles.json` | Owned and worn titles. |
 | `<world>/oxycarbide_market.json` | Global market listings. |
 | `<world>/oxycarbide_market_pending.json` | Pending market returns. |
 | `<world>/oxycarbide_promptmode.json` | Per-player prompt position. |
@@ -461,4 +782,4 @@ Back up both the config directory and the files above inside the world save.
 
 ## License
 
-This project is available under the MIT license. It is based on the Fabric example mod, which is also released under MIT.
+This project is available under the MIT license.It is based on the Fabric example mod, which is also released under MIT.
